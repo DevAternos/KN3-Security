@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Datos locales sensibles / BD / reportes generados
+*.db
+*.db-wal
+*.db-shm
+.kn3_security/
+.env
+*.key
+*.pem
+reports_out/
+
+# Empaquetado
+*.spec.bak
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

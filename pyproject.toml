@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kn3-security"
+version = "0.1.0"
+description = "Plataforma defensiva multiplataforma (Blue Team): auditoria pasiva, IDS ligero, monitoreo Anti-DDoS, hardening y reportes verificables."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.7"]
+network = ["httpx>=0.27", "psutil>=6.0"]
+security = ["cryptography>=43.0", "keyring>=25.0"]
+reports = ["Jinja2>=3.1", "reportlab>=4.2"]
+ml = ["scikit-learn>=1.5", "numpy>=1.26"]
+full = [
+    "PySide6>=6.7",
+    "httpx>=0.27",
+    "psutil>=6.0",
+    "cryptography>=43.0",
+    "keyring>=25.0",
+    "Jinja2>=3.1",
+    "reportlab>=4.2",
+    "scikit-learn>=1.5",
+    "numpy>=1.26",
+]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+kn3-security = "kn3_security.app:main"
+kn3-security-cli = "kn3_security.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
