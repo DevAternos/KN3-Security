@@ -42,15 +42,11 @@ class DisclaimerDialog(QDialog):
         self.accept_checkbox = QCheckBox(tr("disclaimer_accept", lang))
         layout.addWidget(self.accept_checkbox)
 
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self._ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
         self._ok_button.setText(tr("disclaimer_ok", lang))
         self._ok_button.setEnabled(False)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(
-            tr("disclaimer_cancel", lang)
-        )
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("disclaimer_cancel", lang))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

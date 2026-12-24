@@ -73,9 +73,7 @@ def analyze_file_readonly(
 
     file_size = resolved.stat().st_size
     if file_size > max_bytes:
-        raise ValueError(
-            f"Archivo excede el limite defensivo de lectura ({file_size} > {max_bytes} bytes)."
-        )
+        raise ValueError(f"Archivo excede el limite defensivo de lectura ({file_size} > {max_bytes} bytes).")
 
     raw = resolved.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()

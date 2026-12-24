@@ -32,14 +32,23 @@ from kn3_security.core.config import AppConfig
 from kn3_security.core.crypto_store import SecretStore
 from kn3_security.core.database import Database
 from kn3_security.core.i18n import tr
-from kn3_security.core.platform_utils import default_firewall_platform, get_os_family, is_elevated
+from kn3_security.core.platform_utils import (
+    default_firewall_platform,
+    get_os_family,
+    is_elevated,
+    is_kali_linux,
+)
 from kn3_security.modules.ddos_monitor import (
     export_mitigation_script,
     sample_interface_traffic,
     suggest_block_rule,
     suggest_rate_limit_rule,
 )
-from kn3_security.modules.hardening import LinuxHardeningModule, WindowsHardeningAdvisor
+from kn3_security.modules.hardening import (
+    KaliHardeningModule,
+    LinuxHardeningModule,
+    WindowsHardeningAdvisor,
+)
 from kn3_security.modules.headers_audit import HttpHeadersAuditModule
 from kn3_security.modules.reporting import export_markdown_report
 
@@ -157,9 +166,7 @@ class MainWindow(QMainWindow):
         btns = QHBoxLayout()
         btn_scan = QPushButton(tr("btn_scan", self.lang))
         btn_scan.setObjectName("btn_scan")
-        btn_scan.setToolTip(
-            "Realiza una unica peticion pasiva para revisar cabeceras HTTP y cookies."
-        )
+        btn_scan.setToolTip("Realiza una unica peticion pasiva para revisar cabeceras HTTP y cookies.")
         btn_scan.clicked.connect(self._run_headers_audit)
 
         btn_hard = QPushButton("Revisar Hardening Local")
@@ -191,9 +198,7 @@ class MainWindow(QMainWindow):
             findings = mod.run(ModuleContext(self.operator_name, auth_ref, target_uri=url))
             self.db.add_findings(run_id, [f.to_dict() for f in findings])
             self.db.finish_audit_run(run_id, "completed", f"{len(findings)} hallazgos.")
-            self.audit_log.append(
-                "headers_audit_completed", self.operator_name, {"run_id": run_id, "url": url}
-            )
+            self.audit_log.append("headers_audit_completed", self.operator_name, {"run_id": run_id, "url": url})
             self._last_run_id = run_id
             lines = [f"Run #{run_id} completado: {len(findings)} hallazgos."]
             for f in findings:
@@ -206,7 +211,12 @@ class MainWindow(QMainWindow):
 
     def _run_hardening_check(self) -> None:
         auth_ref = self.audit_ref.text().strip() or "LOCAL-SELF-AUDIT"
-        mod = WindowsHardeningAdvisor() if get_os_family() == "windows" else LinuxHardeningModule()
+        if get_os_family() == "windows":
+            mod = WindowsHardeningAdvisor()
+        elif is_kali_linux():
+            mod = KaliHardeningModule()
+        else:
+            mod = LinuxHardeningModule()
         run_id = self.db.create_audit_run(mod.name, self.operator_name)
         findings = mod.run(ModuleContext(self.operator_name, auth_ref))
         self.db.add_findings(run_id, [f.to_dict() for f in findings])
@@ -242,9 +252,7 @@ class MainWindow(QMainWindow):
         btn_sample.clicked.connect(self._sample_traffic)
         btn_mitigate = QPushButton(tr("btn_mitigate", self.lang))
         btn_mitigate.setObjectName("btn_mitigate")
-        btn_mitigate.setToolTip(
-            "Genera y exporta un script para revision manual (nunca se auto-ejecuta)."
-        )
+        btn_mitigate.setToolTip("Genera y exporta un script para revision manual (nunca se auto-ejecuta).")
         btn_mitigate.clicked.connect(self._generate_mitigation)
         btns.addWidget(btn_sample)
         btns.addWidget(btn_mitigate)
@@ -285,15 +293,11 @@ class MainWindow(QMainWindow):
             if ip_raw:
                 block_cmd = suggest_block_rule(platform, ip_raw)
                 cmds.insert(0, block_cmd)
-                self.db.add_mitigation_action(
-                    platform, "block_ip_temp", ip_raw, block_cmd, ttl_seconds=3600
-                )
+                self.db.add_mitigation_action(platform, "block_ip_temp", ip_raw, block_cmd, ttl_seconds=3600)
             ext = "ps1" if platform == "windows_netsh" else "sh"
             out_path = self.config.scripts_dir / f"kn3_mitigation_{platform}.{ext}"
             export_mitigation_script(platform, cmds, out_path)
-            self.ddos_output.setPlainText(
-                f"Script exportado para revision manual en:\n{out_path}\n\n" + "\n".join(cmds)
-            )
+            self.ddos_output.setPlainText(f"Script exportado para revision manual en:\n{out_path}\n\n" + "\n".join(cmds))
             self.refresh_dashboard()
         except Exception as exc:
             QMessageBox.warning(self, "KN3-Security", str(exc))
@@ -309,9 +313,7 @@ class MainWindow(QMainWindow):
 
         layout.addWidget(QLabel("Reglas IDS activas:"))
         self.rules_table = QTableWidget(0, 5)
-        self.rules_table.setHorizontalHeaderLabels(
-            ["Codigo", "Nombre", "Protocolo", "Umbral/s", "Severidad"]
-        )
+        self.rules_table.setHorizontalHeaderLabels(["Codigo", "Nombre", "Protocolo", "Umbral/s", "Severidad"])
         layout.addWidget(self.rules_table)
 
         layout.addWidget(QLabel("Alertas recientes:"))
@@ -327,9 +329,7 @@ class MainWindow(QMainWindow):
             self.rules_table.setItem(i, 0, QTableWidgetItem(str(r["rule_code"])))
             self.rules_table.setItem(i, 1, QTableWidgetItem(str(r["name"])))
             self.rules_table.setItem(i, 2, QTableWidgetItem(str(r["protocol"])))
-            self.rules_table.setItem(
-                i, 3, QTableWidgetItem(f"{r['threshold_count']}/{r['window_seconds']}s")
-            )
+            self.rules_table.setItem(i, 3, QTableWidgetItem(f"{r['threshold_count']}/{r['window_seconds']}s"))
             self.rules_table.setItem(i, 4, QTableWidgetItem(str(r["severity"])))
 
         alerts = self.db.list_alerts()
@@ -357,9 +357,7 @@ class MainWindow(QMainWindow):
 
     def _export_report_dialog(self) -> None:
         default_file = str(self.config.reports_dir / "kn3_reporte_defensivo.md")
-        selected, _ = QFileDialog.getSaveFileName(
-            self, "Exportar reporte Markdown", default_file, "Markdown (*.md)"
-        )
+        selected, _ = QFileDialog.getSaveFileName(self, "Exportar reporte Markdown", default_file, "Markdown (*.md)")
         if not selected:
             return
         out_path, digest = export_markdown_report(
@@ -390,9 +388,7 @@ class MainWindow(QMainWindow):
         form.addRow("", btn_save_lang)
         form.addRow(
             "Keyring del SO disponible:",
-            QLabel(
-                "Si" if self.secrets.is_keyring_available() else "No (use variables de entorno)"
-            ),
+            QLabel("Si" if self.secrets.is_keyring_available() else "No (use variables de entorno)"),
         )
         form.addRow("Ruta de BD SQLite:", QLabel(str(self.config.db_path)))
         layout.addWidget(box)

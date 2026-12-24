@@ -43,6 +43,16 @@ pip install -e ".[gui]"
 kn3-security
 ```
 
+## Edición Kali Linux (`.deb` + plantilla `nftables`)
+
+```bash
+bash packaging/kali/build_deb.sh
+sudo apt install -y ./dist/kn3-security_0.1.0_all.deb
+kn3-security-cli hardening --auth-ref LOCAL-KALI-AUDIT --target-os kali
+```
+
+Ver detalles en [docs/install_kali.md](docs/install_kali.md).
+
 ## Documentación
 
 - [Arquitectura](docs/architecture.md)

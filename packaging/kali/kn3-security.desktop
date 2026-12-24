@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=KN3-Security
+Name[es]=KN3-Security (Defensa)
+GenericName=Defensive Security Suite
+GenericName[es]=Suite de Seguridad Defensiva
+Comment=Blue Team passive auditing, IDS, hardening, and Anti-DDoS monitoring
+Comment[es]=Auditoria pasiva Blue Team, IDS ligero, hardening y monitoreo Anti-DDoS
+Exec=/usr/bin/kn3-security
+Icon=kn3-security
+Terminal=false
+Categories=System;Security;Network;
+Keywords=security;defensive;ids;hardening;audit;blue-team;
+StartupNotify=true

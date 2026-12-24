@@ -12,7 +12,12 @@ from kn3_security.core.base_module import ModuleContext
 from kn3_security.core.config import AppConfig
 from kn3_security.core.database import Database
 from kn3_security.core.legal import DISCLAIMER_TEXT, DISCLAIMER_VERSION, disclaimer_sha256
-from kn3_security.core.platform_utils import default_firewall_platform, get_os_family, is_elevated
+from kn3_security.core.platform_utils import (
+    default_firewall_platform,
+    get_os_family,
+    is_elevated,
+    is_kali_linux,
+)
 from kn3_security.modules.config_audit import ConfigBaselineAuditModule
 from kn3_security.modules.ddos_monitor import (
     export_mitigation_script,
@@ -20,7 +25,11 @@ from kn3_security.modules.ddos_monitor import (
     suggest_block_rule,
     suggest_rate_limit_rule,
 )
-from kn3_security.modules.hardening import LinuxHardeningModule, WindowsHardeningAdvisor
+from kn3_security.modules.hardening import (
+    KaliHardeningModule,
+    LinuxHardeningModule,
+    WindowsHardeningAdvisor,
+)
 from kn3_security.modules.headers_audit import HttpHeadersAuditModule
 from kn3_security.modules.reporting import export_markdown_report
 from kn3_security.modules.static_analysis import analyze_file_readonly
@@ -66,7 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hard = sub.add_parser("hardening", help="Ejecuta chequeos/recomendaciones de solo lectura.")
     p_hard.add_argument("--auth-ref", required=True, help="Referencia de autorizacion escrita.")
-    p_hard.add_argument("--target-os", choices=("auto", "linux", "windows"), default="auto")
+    p_hard.add_argument("--target-os", choices=("auto", "kali", "linux", "windows"), default="auto")
 
     p_traf = sub.add_parser("traffic-sample", help="Toma una muestra pasiva de trafico local.")
     p_traf.add_argument("--interface", default=None, help="Nombre de interfaz de red (opcional).")
@@ -133,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         summary = db.dashboard_summary()
         info = {
             "os": get_os_family(),
+            "is_kali": is_kali_linux(),
             "elevated": is_elevated(),
             "db_path": str(config.db_path),
             "chain_valid": ok,
@@ -200,8 +210,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "hardening":
-        target = get_os_family() if args.target_os == "auto" else args.target_os
-        mod = WindowsHardeningAdvisor() if target == "windows" else LinuxHardeningModule()
+        target = args.target_os
+        if target == "auto":
+            target = "windows" if get_os_family() == "windows" else ("kali" if is_kali_linux() else "linux")
+        if target == "windows":
+            mod = WindowsHardeningAdvisor()
+        elif target == "kali":
+            mod = KaliHardeningModule()
+        else:
+            mod = LinuxHardeningModule()
         run_id = db.create_audit_run(mod.name, operator)
         findings = mod.run(ModuleContext(operator_name=operator, authorization_ref=args.auth_ref))
         db.add_findings(run_id, [f.to_dict() for f in findings])
@@ -249,9 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "suggest-ratelimit":
-        cmd = suggest_rate_limit_rule(
-            args.platform, args.port, args.protocol, args.rate, args.burst
-        )
+        cmd = suggest_rate_limit_rule(args.platform, args.port, args.protocol, args.rate, args.burst)
         db.add_mitigation_action(
             args.platform,
             "rate_limit",

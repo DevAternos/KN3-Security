@@ -67,9 +67,7 @@ def test_ids_rule_engine_sliding_window() -> None:
     notifier = AlertNotifier(callback=captured.append, enable_sound=False)
 
     for ts in (10.0, 20.0, 35.0):
-        alerts = engine.process_event(
-            LogEvent(ts, "198.51.100.7", "tcp", 22, "Failed password for invalid user")
-        )
+        alerts = engine.process_event(LogEvent(ts, "198.51.100.7", "tcp", 22, "Failed password for invalid user"))
         for alert in alerts:
             notifier.notify(alert)
 

@@ -34,9 +34,7 @@ class AuditChainLogger:
         payload_json = json.dumps(payload, sort_keys=True, ensure_ascii=False)
 
         with self.db.connect() as conn:
-            last = conn.execute(
-                "SELECT entry_hash FROM audit_log_chain ORDER BY id DESC LIMIT 1"
-            ).fetchone()
+            last = conn.execute("SELECT entry_hash FROM audit_log_chain ORDER BY id DESC LIMIT 1").fetchone()
             prev_hash = str(last["entry_hash"]) if last else GENESIS_HASH
             entry_hash = _compute_entry_hash(
                 event_type=event_type,

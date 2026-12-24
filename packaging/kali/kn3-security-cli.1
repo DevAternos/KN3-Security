@@ -1,0 +1,46 @@
+.TH KN3-SECURITY-CLI 1 "December 2026" "KN3-Security 0.1.0" "User Commands"
+.SH NAME
+kn3-security-cli \- defensive Blue Team auditing, hardening, and monitoring CLI
+.SH SYNOPSIS
+.B kn3-security-cli
+[\fB\-\-data\-dir\fR \fIDIR\fR] \fICOMMAND\fR [\fIOPTIONS\fR]
+.SH DESCRIPTION
+\fBkn3-security-cli\fR is the strictly defensive command-line interface of KN3-Security
+for Kali Linux and Debian x64. It performs passive HTTP header inspection, exported
+inventory baseline checks, read-only Kali/Linux hardening reviews, local traffic sampling,
+firewall mitigation rule generation (text only, never auto-executed), read-only static file
+inspection, and SHA-256 verifiable Markdown report export.
+.SH COMMANDS
+.TP
+.B disclaimer [\-\-accept \-\-operator NAME]
+Show or accept the mandatory legal disclaimer before running modules.
+.TP
+.B status
+Show OS detection, privilege level, dashboard counters, and SHA-256 audit chain integrity.
+.TP
+.B audit-headers \-\-url URL \-\-auth-ref REF
+Run a single passive HTTP request to inspect security headers and cookie flags.
+.TP
+.B audit-inventory \-\-file JSON \-\-auth-ref REF
+Audit an exported service inventory JSON file offline.
+.TP
+.B hardening \-\-auth-ref REF [\-\-target-os auto|kali|linux|windows]
+Run read-only hardening baseline checks (SSH, /etc/shadow, sysctl, firewall config presence).
+.TP
+.B traffic-sample [\-\-interface IFACE] [\-\-interval SEC]
+Sample passive local network interface counters.
+.TP
+.B suggest-block \-\-ip IP [\-\-platform linux_nftables|linux_iptables|windows_netsh] [\-\-ttl SEC] [\-\-export FILE]
+Generate a temporary IP block command for manual review.
+.TP
+.B suggest-ratelimit \-\-port PORT [\-\-protocol tcp|udp] [\-\-rate N] [\-\-burst N]
+Generate a rate-limiting firewall rule suggestion for manual review.
+.TP
+.B analyze-file \-\-file PATH
+Inspect a file strictly read-only (SHA-256, Shannon entropy, magic bytes, printable strings).
+.TP
+.B export-report \-\-out FILE [\-\-title TEXT] [\-\-run-id ID]
+Export a Markdown report along with a .sha256 checksum file.
+.SH SECURITY
+Do not run as root unless specifically required to review protected configuration files.
+Always review generated firewall rules and back up existing rulesets before applying them.

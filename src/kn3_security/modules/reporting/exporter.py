@@ -18,9 +18,7 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _build_markdown_content(
-    db: Database, audit_log: AuditChainLogger, title: str, run_id: int | None
-) -> str:
+def _build_markdown_content(db: Database, audit_log: AuditChainLogger, title: str, run_id: int | None) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     chain_ok, broken_id = audit_log.verify_integrity()
     chain_status = "VALIDA" if chain_ok else f"ALERTA - CORRUPCION EN ID {broken_id}"
@@ -61,9 +59,7 @@ def _build_markdown_content(
             lines.append("|---|---|---|---|")
             for f in findings:
                 safe_title = str(f["title"]).replace("|", "/")
-                lines.append(
-                    f"| `{f['severity']}` | `{f['category']}` | {safe_title} | `{f['reference_id']}` |"
-                )
+                lines.append(f"| `{f['severity']}` | `{f['category']}` | {safe_title} | `{f['reference_id']}` |")
             lines.append("")
             for f in findings:
                 lines.extend(

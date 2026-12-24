@@ -71,9 +71,7 @@ def test_export_markdown_report_and_sidecar(tmp_path: Path) -> None:
     )
     db.finish_audit_run(run_id, "completed", "1 hallazgo.")
 
-    out_path, digest = export_markdown_report(
-        db, chain, tmp_path / "rep.md", run_id=run_id, actor="alice"
-    )
+    out_path, digest = export_markdown_report(db, chain, tmp_path / "rep.md", run_id=run_id, actor="alice")
     assert out_path.is_file()
     checksum_file = tmp_path / "rep.md.sha256"
     assert checksum_file.is_file()
@@ -83,15 +81,11 @@ def test_export_markdown_report_and_sidecar(tmp_path: Path) -> None:
 
 def test_cli_end_to_end_smoke(tmp_path: Path) -> None:
     data_dir = tmp_path / "data"
-    assert (
-        cli.main(["--data-dir", str(data_dir), "disclaimer", "--accept", "--operator", "bob"]) == 0
-    )
+    assert cli.main(["--data-dir", str(data_dir), "disclaimer", "--accept", "--operator", "bob"]) == 0
     assert cli.main(["--data-dir", str(data_dir), "status"]) == 0
 
     inv = tmp_path / "inv.json"
-    inv.write_text(
-        json.dumps([{"host": "lab1", "service": "telnet", "port": 23}]), encoding="utf-8"
-    )
+    inv.write_text(json.dumps([{"host": "lab1", "service": "telnet", "port": 23}]), encoding="utf-8")
     assert (
         cli.main(
             [
@@ -108,12 +102,7 @@ def test_cli_end_to_end_smoke(tmp_path: Path) -> None:
     )
 
     rep_out = tmp_path / "cli_report.md"
-    assert (
-        cli.main(
-            ["--data-dir", str(data_dir), "export-report", "--out", str(rep_out), "--run-id", "1"]
-        )
-        == 0
-    )
+    assert cli.main(["--data-dir", str(data_dir), "export-report", "--out", str(rep_out), "--run-id", "1"]) == 0
     assert rep_out.is_file()
     assert (
         cli.main(
