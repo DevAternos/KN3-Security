@@ -291,14 +291,10 @@ class Database:
 
     def get_latest_operator(self) -> str:
         with self.connect() as conn:
-            row = conn.execute(
-                "SELECT operator_name FROM legal_acknowledgements ORDER BY id DESC LIMIT 1"
-            ).fetchone()
+            row = conn.execute("SELECT operator_name FROM legal_acknowledgements ORDER BY id DESC LIMIT 1").fetchone()
             return str(row["operator_name"]) if row else "local_operator"
 
-    def record_disclaimer_acceptance(
-        self, version: str, disclaimer_sha256: str, operator_name: str
-    ) -> None:
+    def record_disclaimer_acceptance(self, version: str, disclaimer_sha256: str, operator_name: str) -> None:
         with self.connect() as conn:
             conn.execute(
                 """
@@ -622,14 +618,8 @@ class Database:
                 "assets": int(conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0]),
                 "audit_runs": int(conn.execute("SELECT COUNT(*) FROM audit_runs").fetchone()[0]),
                 "findings": int(conn.execute("SELECT COUNT(*) FROM findings").fetchone()[0]),
-                "open_alerts": int(
-                    conn.execute("SELECT COUNT(*) FROM alerts WHERE status = 'open'").fetchone()[0]
-                ),
-                "mitigations": int(
-                    conn.execute("SELECT COUNT(*) FROM mitigation_actions").fetchone()[0]
-                ),
+                "open_alerts": int(conn.execute("SELECT COUNT(*) FROM alerts WHERE status = 'open'").fetchone()[0]),
+                "mitigations": int(conn.execute("SELECT COUNT(*) FROM mitigation_actions").fetchone()[0]),
                 "reports": int(conn.execute("SELECT COUNT(*) FROM reports").fetchone()[0]),
-                "chain_entries": int(
-                    conn.execute("SELECT COUNT(*) FROM audit_log_chain").fetchone()[0]
-                ),
+                "chain_entries": int(conn.execute("SELECT COUNT(*) FROM audit_log_chain").fetchone()[0]),
             }

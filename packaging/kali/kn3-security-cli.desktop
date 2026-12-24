@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=KN3-Security CLI
+Name[es]=KN3-Security (CLI)
+GenericName=Defensive Security CLI
+GenericName[es]=Consola de Seguridad Defensiva
+Comment=Open KN3-Security defensive command-line help in terminal
+Comment[es]=Abre la ayuda de la CLI defensiva KN3-Security en terminal
+Exec=/bin/sh -c '/usr/bin/kn3-security-cli --help; echo; read -r -p "Presione Enter para cerrar..." _'
+Icon=kn3-security
+Terminal=true
+Categories=System;Security;Network;
+Keywords=security;cli;audit;hardening;kali;

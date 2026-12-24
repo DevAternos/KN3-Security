@@ -109,9 +109,7 @@ class ConfigBaselineAuditModule(DefensiveModule):
     """Audita un archivo JSON de inventario local sin emitir paquetes a la red."""
 
     name = "config_audit"
-    description = (
-        "Revisa inventarios exportados para detectar servicios inseguros o versiones obsoletas."
-    )
+    description = "Revisa inventarios exportados para detectar servicios inseguros o versiones obsoletas."
     requires_admin = False
 
     def run(self, context: ModuleContext) -> list[Finding]:

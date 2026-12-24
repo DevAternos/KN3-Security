@@ -32,15 +32,11 @@ def suggest_block_rule(platform: str, raw_ip: str, ttl_seconds: int = 3600) -> s
         return f"sudo nft add element inet kn3_filter {set_name} {{ {ip_str} timeout {ttl}s }}"
     if platform == "linux_iptables":
         tool = "ip6tables" if ip_obj.version == 6 else "iptables"
-        return (
-            f"sudo {tool} -I INPUT -s {ip_str} -j DROP "
-            f"# Bloqueo temporal sugerido ({ttl}s); revisar antes de aplicar"
-        )
+        return f"sudo {tool} -I INPUT -s {ip_str} -j DROP # Bloqueo temporal sugerido ({ttl}s); revisar antes de aplicar"
     if platform == "windows_netsh":
         safe_suffix = ip_str.replace(":", "_").replace(".", "_")
         return (
-            f'netsh advfirewall firewall add rule name="KN3_TempBlock_{safe_suffix}" '
-            f"dir=in action=block remoteip={ip_str}"
+            f'netsh advfirewall firewall add rule name="KN3_TempBlock_{safe_suffix}" dir=in action=block remoteip={ip_str}'
         )
     raise ValueError(f"Plataforma no soportada: {platform}")
 

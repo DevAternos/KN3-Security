@@ -1,0 +1,54 @@
+#!/usr/sbin/nft -f
+# Plantilla defensiva nftables para Kali Linux — KN3-Security
+#
+# ADVERTENCIA: NO se aplica automaticamente.
+# 1. Respalde sus reglas actuales antes de probar:
+#      sudo nft list ruleset > ~/nftables-backup.nft
+# 2. Valide sintaxis sin aplicar:
+#      sudo nft -c -f kn3-filter.nft
+# 3. Revise que los puertos permitidos coincidan con su entorno antes de cargar:
+#      sudo nft -f kn3-filter.nft
+
+table inet kn3_filter {
+    set blocklist_v4 {
+        type ipv4_addr
+        flags timeout
+        timeout 1h
+    }
+
+    set blocklist_v6 {
+        type ipv6_addr
+        flags timeout
+        timeout 1h
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        # Permitir interfaz local (loopback)
+        iifname "lo" accept
+
+        # Descartar paquetes invalidos y origenes en listas temporales
+        ct state invalid drop
+        ip saddr @blocklist_v4 drop
+        ip6 saddr @blocklist_v6 drop
+
+        # Permitir conexiones ya establecidas o relacionadas
+        ct state established,related accept
+
+        # Permitir ICMP basico con limite de tasa
+        ip protocol icmp limit rate 10/second accept
+        ip6 nexthdr icmpv6 limit rate 10/second accept
+
+        # Descomente solo si necesita SSH remoto en laboratorio:
+        # tcp dport 22 ct state new limit rate 6/minute burst 10 packets accept
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}

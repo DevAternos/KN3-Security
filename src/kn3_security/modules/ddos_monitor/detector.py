@@ -52,15 +52,11 @@ class DDoSPatternDetector:
                     severity = "medium"
 
         if sample.packets_in_per_sec >= self.max_packets_in_per_sec:
-            reasons.append(
-                f"Tasa de paquetes entrantes elevada ({sample.packets_in_per_sec:.0f} pps)."
-            )
+            reasons.append(f"Tasa de paquetes entrantes elevada ({sample.packets_in_per_sec:.0f} pps).")
             severity = "high"
 
         if sample.bytes_in_per_sec >= self.max_bytes_in_per_sec:
-            reasons.append(
-                f"Ancho de banda entrante elevado ({sample.bytes_in_per_sec / 1_000_000:.2f} MB/s)."
-            )
+            reasons.append(f"Ancho de banda entrante elevado ({sample.bytes_in_per_sec / 1_000_000:.2f} MB/s).")
             severity = "high"
 
         if sample.syn_recv_count >= self.max_syn_recv:
