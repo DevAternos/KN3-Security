@@ -1,0 +1,86 @@
+QMainWindow, QWidget, QDialog {
+    background-color: #0F172A;
+    color: #E2E8F0;
+    font-family: "Segoe UI", "Inter", "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+
+QListWidget {
+    background-color: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 8px;
+    padding: 6px;
+    font-size: 14px;
+}
+
+QListWidget::item {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+}
+
+QListWidget::item:selected {
+    background-color: #0EA5E9;
+    color: #0B1120;
+    font-weight: bold;
+}
+
+QGroupBox {
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    font-weight: bold;
+    color: #93C5FD;
+}
+
+QLineEdit, QTextEdit, QPlainTextEdit, QComboBox, QSpinBox, QTableWidget {
+    background-color: #0B1120;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 6px;
+    color: #F1F5F9;
+}
+
+QHeaderView::section {
+    background-color: #1E293B;
+    color: #E2E8F0;
+    padding: 6px;
+    border: none;
+}
+
+QPushButton {
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    padding: 8px 14px;
+    border-radius: 6px;
+    color: #F8FAFC;
+}
+
+QPushButton:hover {
+    background-color: #334155;
+}
+
+QPushButton#btn_scan {
+    background-color: #0284C7;
+    border: none;
+    font-weight: bold;
+}
+
+QPushButton#btn_stop {
+    background-color: #B91C1C;
+    border: none;
+    font-weight: bold;
+}
+
+QPushButton#btn_export {
+    background-color: #0F766E;
+    border: none;
+    font-weight: bold;
+}
+
+QPushButton#btn_mitigate {
+    background-color: #B45309;
+    border: none;
+    font-weight: bold;
+}
